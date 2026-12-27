@@ -37,12 +37,12 @@ Preview, then on a yes:
 1. Create or update the Square customer: name, phone, address, and the fields `What needs to go`, `Job date and time`, `Lead source`.
 2. Create a Square payment link for the deposit ($200 unless told otherwise):
    - One line: `Deposit, junk removal <date>`, with the line's note set to `Read our Terms of Service first: <terms link>`. Set the customer on the order, or Square makes a duplicate customer when they pay. Put the job date in the order's reference.
-   - One custom field: `Type your name to agree to our Terms`.
+   - One custom field: `Type name: I agree to Terms & card on file`.
    - Fill in their phone and address. No tipping.
    - Use an idempotency key made from the customer ID and job date, so a repeat can't make a second link.
 3. Text them from the main Quo line:
 
-   > Hi <first name>, it's Vermont Junk. We have you down for <day, date> at <time> at <address>. To hold your spot, read our terms (<terms link>), then pay the $200 deposit here: <payment link>. It comes off your final bill. Wrong time or address? Just reply.
+   > Hi <first name>, it's Vermont Junk. We have you down for <day, date> at <time> at <address>. To hold your spot, read our terms (<terms link>), then pay the $200 non-refundable deposit here: <payment link>. It comes off your final bill. We save your card and charge the balance to it when the job is done, unless you set up another way to pay. Credit cards have a 3.5% + $0.15 fee. Wrong time or address? Just reply.
 
 4. Put a calendar event on the day, titled `HOLD: <name>, <town>`, with the address, phone and what needs to go.
 5. Move them to `2 Deposit sent`.
@@ -55,8 +55,9 @@ If they'd rather use Venmo, Zelle, cash or check, they must reply `I AGREE` to a
 
 1. For everyone in `2 Deposit sent`, read the deposit order and its payment. Only a payment marked completed counts: bank transfers can sit pending for days. The name they typed is in the order's fulfillment delivery note.
 2. Paid, with a name typed for the terms: write name, date and terms version to `Terms agreed`, rename the event to drop `HOLD:`, text a short confirmation, and move them to `3 Booked`.
-3. Paid, but no name on the terms: say so, and offer the `I AGREE` text. They aren't booked yet.
-4. Unpaid after a day: offer a reminder. Two at most, between 9 AM and 7 PM Eastern, and never after a STOP.
+3. Save their card: create a Square card with the completed payment's ID as the source and the customer's ID on the card. Do this only when their name is on the terms. Read it back. If Square won't save it (some Apple Pay, Google Pay and bank payments), say so, and plan to send an invoice instead.
+4. Paid, but no name on the terms: say so, and offer the `I AGREE` text. They aren't booked yet.
+5. Unpaid after a day: offer a reminder. Two at most, between 9 AM and 7 PM Eastern, and never after a STOP.
 
 ## 4. Price before loading
 
@@ -69,15 +70,16 @@ If they'd rather use Venmo, Zelle, cash or check, they must reply `I AGREE` to a
 
 1. List every approved charge, including all added work, next to the bill. Ask "Anything else to add?" before the preview. Charges left off bills are the problem this step exists to stop.
 2. Don't bill above what they approved.
-3. Create the Square order with one line per charge and a discount line `Deposit already paid`. Create the invoice, due on completion, card and bank transfer on, delivery set to share manually, because Square doesn't let connectors send invoices by text.
-4. Publish it, text them the invoice link from Quo, and move them to `4 Invoice sent`.
-5. Paid by Venmo, Zelle, cash or check: Square can't mark an invoice paid from here. Have the user tap the invoice in the Square app and choose Record payment.
-6. When the invoice shows paid, move them to `5 Paid`.
+3. Create the Square order with one line per charge and a discount line `Deposit already paid`.
+4. **Card fee.** Credit cards only: 3.5% + $0.15 on the deposit payment and again on the balance, as one line, `Credit card processing fee`. Check the card type on the deposit payment. Never add it to debit, prepaid, bank, Venmo, Zelle, cash or check.
+5. **Card on file, the usual way.** Text them the itemized bill, fee included, and say the card ending in <last 4> will be charged. After the user's yes to the exact amount, charge the saved card once for that order, using an idempotency key made from the order ID. Never charge more than they approved plus the fee. If it's declined, say so and send an invoice. Don't keep retrying.
+6. **Any other arrangement, or no saved card.** Create an invoice, due on completion, delivery set to share manually, because Square doesn't let connectors send invoices by text. Text them the link from Quo and move them to `4 Invoice sent`. If they paid by Venmo, Zelle, cash or check, leave the card fee off and have the user record the payment on the invoice in the Square app.
+7. When Square shows it paid, move them to `5 Paid`.
 
 ## 6. Who owes money
 
 List unpaid invoices and unpaid deposits, oldest first, with the amount, days late and a click-to-call number. Offer a reminder text for each.
 
-## Cancelling
+## Cancelling or moving a job
 
-Cancelled before we head out: refund the deposit. We made the trip and they said no: keep it. Either way, preview it, then take the job off the calendar, clear their group, and cancel any unpaid link or invoice.
+The deposit is non-refundable, and any refund is the user's call. With 48 hours' notice or more, offer to apply it to the new date. With less, ask the user what credit to give, if any. Never promise a customer a refund or credit without the user's yes. If the job is off, preview it, then take it off the calendar, clear their group, and cancel any unpaid link or invoice.
