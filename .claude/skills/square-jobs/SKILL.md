@@ -36,7 +36,7 @@ Preview, then on a yes:
 
 1. Create or update the Square customer: name, phone, address, and the fields `What needs to go`, `Job date and time`, `Lead source`.
 2. Create a Square payment link for the deposit ($200 unless told otherwise):
-   - One line: `Deposit, junk removal <date>`. Set the customer and put the job date in the order's reference.
+   - One line: `Deposit, junk removal <date>`, with the line's note set to `Read our Terms of Service first: <terms link>`. Set the customer on the order, or Square makes a duplicate customer when they pay. Put the job date in the order's reference.
    - One custom field: `Type your name to agree to our Terms`.
    - Fill in their phone and address. No tipping.
    - Use an idempotency key made from the customer ID and job date, so a repeat can't make a second link.
@@ -47,13 +47,13 @@ Preview, then on a yes:
 4. Put a calendar event on the day, titled `HOLD: <name>, <town>`, with the address, phone and what needs to go.
 5. Move them to `2 Deposit sent`.
 
-If the terms link isn't set up, stop and say so. Never send a deposit request without it.
+The terms link is the Google Doc `Vermont Junk Terms of Service (customer copy)`. Check that anyone with the link can open it. If they can't, stop and say so. Never send a deposit request without a terms link that opens.
 
 If they'd rather use Venmo, Zelle, cash or check, they must reply `I AGREE` to a text with the terms link. Once the user confirms the money arrived, record it in Square as an outside payment on the deposit order.
 
 ## 3. Deposits
 
-1. For everyone in `2 Deposit sent`, read the deposit order. Only a completed payment counts.
+1. For everyone in `2 Deposit sent`, read the deposit order and its payment. Only a payment marked completed counts: bank transfers can sit pending for days. The name they typed is in the order's fulfillment delivery note.
 2. Paid, with a name typed for the terms: write name, date and terms version to `Terms agreed`, rename the event to drop `HOLD:`, text a short confirmation, and move them to `3 Booked`.
 3. Paid, but no name on the terms: say so, and offer the `I AGREE` text. They aren't booked yet.
 4. Unpaid after a day: offer a reminder. Two at most, between 9 AM and 7 PM Eastern, and never after a STOP.
