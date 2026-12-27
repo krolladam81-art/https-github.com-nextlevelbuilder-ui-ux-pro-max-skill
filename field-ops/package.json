@@ -1,0 +1,14 @@
+{
+  "name": "vermont-junk-field-ops",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "demo": "node demo.mjs",
+    "test": "node --test test/flow.test.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@netlify/blobs": "^11.1.15"
+  }
+}
